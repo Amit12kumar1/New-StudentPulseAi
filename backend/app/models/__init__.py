@@ -1,0 +1,41 @@
+from app.models.models import (
+    User,
+    StudentProfile,
+    Skill,
+    StudentSkill,
+    AssessmentQuestion,
+    Assessment,
+    AssessmentAnswer,
+    Project,
+    Certification,
+    CareerGoal,
+    RoleSkillRequirement,
+    SkillGapAnalysis,
+    LearningRoadmap,
+    RoadmapTask,
+    InterviewSession,
+    InterviewResponse,
+    ActivityLog,
+    Resource
+)
+
+__all__ = [
+    "User",
+    "StudentProfile",
+    "Skill",
+    "StudentSkill",
+    "AssessmentQuestion",
+    "Assessment",
+    "AssessmentAnswer",
+    "Project",
+    "Certification",
+    "CareerGoal",
+    "RoleSkillRequirement",
+    "SkillGapAnalysis",
+    "LearningRoadmap",
+    "RoadmapTask",
+    "InterviewSession",
+    "InterviewResponse",
+    "ActivityLog",
+    "Resource"
+]
