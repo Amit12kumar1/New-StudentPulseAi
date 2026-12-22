@@ -6,6 +6,8 @@ __pycache__/
 .Python
 env/
 venv/
+.venv/
+.pytest_cache/
 ENV/
 build/
 develop-eggs/
@@ -41,9 +43,3 @@ frontend/dist-ssr/
 
 # Environment Variables
 .env
-
-# Local virtual environments and package caches
-.venv/
-.npm-cache/
-# Local development database
-*.db

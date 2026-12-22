@@ -7,8 +7,7 @@ from app.core.config import settings
 class AIService:
     def __init__(self):
         self.api_key = settings.GEMINI_API_KEY or os.environ.get("GEMINI_API_KEY", "")
-        # Use gemini-2.5-flash or gemini-1.5-flash as default modern Gemini models
-        self.model = "gemini-1.5-flash"
+        self.model = settings.GEMINI_MODEL or "gemini-2.0-flash"
         self.endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
 
     @property
@@ -105,9 +104,11 @@ Respond with JSON:
         category: str,
         question: str,
         student_answer: str,
-        difficulty: str
+        difficulty: str,
+        hint: str = "",
+        model_answer: str = ""
     ) -> Dict[str, Any]:
-        """Evaluates student interview answer using transparent rubric."""
+        """Evaluates student interview answer using Gemini or transparent keyword-based rubric."""
         system_prompt = (
             "You are a technical interview evaluator on StudentPulse AI. "
             "Evaluate student answers objectively on a 0-100 scale based on technical accuracy, clarity, and completeness. "
@@ -118,6 +119,7 @@ Job Role: {role}
 Category: {category}
 Difficulty: {difficulty}
 Question: {question}
+Key Topics Expected: {hint or 'Core concepts, tradeoffs, and concrete examples'}
 Student's Submitted Answer:
 \"\"\"{student_answer}\"\"\"
 
@@ -135,36 +137,107 @@ Provide an objective evaluation. Respond ONLY in valid JSON:
             try:
                 parsed = json.loads(raw_json)
                 if "score" in parsed and "feedback" in parsed:
+                    parsed["score"] = round(float(max(0, min(100, parsed["score"]))), 1)
                     parsed["is_fallback"] = False
                     return parsed
             except Exception:
                 pass
 
-        # Transparent rule-based fallback evaluation
-        words = len(student_answer.strip().split())
-        score = 65.0
-        if words < 10:
-            score = 30.0
-            feedback = "Answer is too brief. Please elaborate on core principles, lifecycle, and practical use cases."
-            missing = "Detailed explanation, examples, and edge case handling."
-            strengths = "Initial attempt submitted."
-        elif words < 35:
-            score = 60.0
-            feedback = "Valid basic overview provided. Adding specific technical examples and architecture nuances would significantly improve it."
-            missing = "In-depth code context and performance considerations."
-            strengths = "Good general understanding of the topic."
+        # Transparent concept-keyword + depth deterministic rubric evaluator
+        import re
+        answer_lower = student_answer.strip().lower()
+        words = answer_lower.split()
+        word_count = len(words)
+
+        # Extract meaningful technical keywords from hint & model_answer
+        stop_words = {
+            "the", "and", "for", "that", "with", "this", "from", "are", "was", "were",
+            "into", "when", "what", "how", "why", "mention", "discuss", "explain", "use",
+            "uses", "using", "used", "can", "will", "would", "should", "could", "like",
+            "such", "more", "most", "both", "each", "also", "only", "once", "then", "than",
+            "their", "there", "these", "those", "have", "has", "had", "not", "but", "about",
+            "between", "within", "occurs", "occur", "define", "defines", "makes", "make",
+            "creates", "create", "provides", "provide", "all", "new", "vs", "etc", "over",
+            "into", "its", "it's", "your", "you", "they", "them", "while", "where", "which"
+        }
+
+        # Prioritize hint keywords first (exact key concepts), then supplement from model_answer
+        source_text = f"{hint} {model_answer}".lower()
+        stop_words.update({
+            "method", "structure", "briefly", "describe", "answer", "choices", "exact",
+            "context", "project", "based", "level", "using", "across", "within", "always",
+            "never", "ensure", "ensures", "allowing", "allows", "such", "many", "much",
+            "where", "while", "other", "first", "second", "steps", "things", "good", "best"
+        })
+        raw_tokens = re.findall(r"[a-z0-9_@#+\-]{3,}", source_text)
+        expected_keywords = []
+        seen = set()
+        for tok in raw_tokens:
+            clean = tok.strip(".,;:()[]\"'-")
+            if len(clean) >= 3 and clean not in stop_words and clean not in seen and not clean.isdigit():
+                seen.add(clean)
+                expected_keywords.append(clean)
+        expected_keywords = expected_keywords[:10]
+
+        # Match keywords with light stemming (prefix match of length >= 5 for plurals/verb forms)
+        def _kw_matches(kw: str, text: str) -> bool:
+            if kw in text:
+                return True
+            if len(kw) >= 5 and kw[:5] in text:
+                return True
+            return False
+
+        matched = [kw for kw in expected_keywords if _kw_matches(kw, answer_lower)]
+        missing = [kw for kw in expected_keywords if not _kw_matches(kw, answer_lower)]
+
+        keyword_ratio = (len(matched) / len(expected_keywords)) if expected_keywords else 0.5
+        depth_score = min(1.0, word_count / 32.0)
+        raw_score = (keyword_ratio * 60.0) + (depth_score * 40.0)
+
+        if word_count < 6:
+            raw_score = min(raw_score, 25.0)
+        elif word_count < 14:
+            raw_score = min(raw_score, 55.0)
+
+        score = round(max(15.0, min(98.0, raw_score)), 1)
+
+        if score >= 75:
+            feedback = (
+                f"Strong response ({word_count} words). You accurately covered {len(matched)}/{len(expected_keywords)} "
+                f"core technical concepts for this {difficulty.lower()} {role} question."
+            )
+        elif score >= 50:
+            feedback = (
+                f"Solid foundation ({word_count} words). You touched on {len(matched)}/{len(expected_keywords)} "
+                f"expected concepts. Expanding on the missing terminology and tradeoffs will raise your answer to interview-ready level."
+            )
         else:
-            score = 80.0
-            feedback = "Comprehensive response covering primary concepts effectively."
-            missing = "Production edge cases and real-world scalability considerations."
-            strengths = "Clear terminology and structured explanation."
+            feedback = (
+                f"Brief or incomplete response ({word_count} words). Try structuring your answer with definition, "
+                f"how it works internally, tradeoffs, and a practical example."
+            )
+
+        strengths = (
+            f"Covered key concepts: {', '.join(matched[:6])}."
+            if matched
+            else "Attempt submitted clearly; begin by anchoring your answer in core terminology."
+        )
+        missing_str = (
+            f"Consider incorporating: {', '.join(missing[:6])}."
+            if missing
+            else "All major expected keywords were addressed; add production edge cases to stand out."
+        )
+        improved = model_answer.strip() if model_answer and model_answer.strip() else (
+            f"In a professional {role} interview for this topic, explain definition, underlying mechanism, "
+            f"trade-offs, and a concrete example: '{question}'."
+        )
 
         return {
             "score": score,
             "feedback": feedback,
             "strengths": strengths,
-            "missing_concepts": missing,
-            "improved_answer": f"In a professional {role} interview for this topic, explain definition, underlying mechanism, trade-offs, and a concrete example: '{question}'.",
+            "missing_concepts": missing_str,
+            "improved_answer": improved,
             "is_fallback": True
         }
 

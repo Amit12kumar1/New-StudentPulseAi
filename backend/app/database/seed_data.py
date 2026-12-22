@@ -107,6 +107,16 @@ DEFAULT_ROLE_REQUIREMENTS = [
     {"role_name": "Data Analyst", "skill_name": "Problem Solving", "required_level": "Intermediate", "priority": "High", "category": "Professional"},
     {"role_name": "Data Analyst", "skill_name": "Communication", "required_level": "Intermediate", "priority": "High", "category": "Professional"},
 
+    # Data Scientist
+    {"role_name": "Data Scientist", "skill_name": "Python", "required_level": "Advanced", "priority": "High", "category": "Technical"},
+    {"role_name": "Data Scientist", "skill_name": "SQL", "required_level": "Intermediate", "priority": "High", "category": "Technical"},
+    {"role_name": "Data Scientist", "skill_name": "Pandas", "required_level": "Advanced", "priority": "High", "category": "Technical"},
+    {"role_name": "Data Scientist", "skill_name": "NumPy", "required_level": "Advanced", "priority": "High", "category": "Technical"},
+    {"role_name": "Data Scientist", "skill_name": "Machine Learning", "required_level": "Advanced", "priority": "High", "category": "Technical"},
+    {"role_name": "Data Scientist", "skill_name": "Scikit-Learn", "required_level": "Advanced", "priority": "High", "category": "Technical"},
+    {"role_name": "Data Scientist", "skill_name": "Deep Learning", "required_level": "Intermediate", "priority": "Medium", "category": "Technical"},
+    {"role_name": "Data Scientist", "skill_name": "Communication", "required_level": "Intermediate", "priority": "Medium", "category": "Professional"},
+
     # AI/ML Engineer
     {"role_name": "AI/ML Engineer", "skill_name": "Python", "required_level": "Advanced", "priority": "High", "category": "Technical"},
     {"role_name": "AI/ML Engineer", "skill_name": "Machine Learning", "required_level": "Advanced", "priority": "High", "category": "Technical"},
@@ -366,6 +376,137 @@ DEFAULT_QUESTIONS = [
         "correct_answer": "Inspect APM telemetry, server CPU/memory metrics, active database query locks, and recent deploy logs",
         "explanation": "Evidence-based debugging isolates whether the bottleneck is CPU starvation, database locking, external dependency, or a bad code deploy.",
         "difficulty": "Intermediate"
+    },
+    {
+        "category": "Problem-Solving",
+        "skill_tag": "Problem Solving",
+        "question_text": "You must find two numbers in a sorted array that sum to a target value in O(N) time and O(1) space. Which technique fits best?",
+        "options": [
+            "Nested loops comparing every pair",
+            "Two-pointer approach starting from left and right ends",
+            "Recursive backtracking over all subsets",
+            "Sorting the array again with Bubble Sort"
+        ],
+        "correct_answer": "Two-pointer approach starting from left and right ends",
+        "explanation": "Moving left inward when sum < target and right inward when sum > target solves Sorted Two Sum in linear time and constant extra space.",
+        "difficulty": "Beginner"
+    },
+    {
+        "category": "Problem-Solving",
+        "skill_tag": "Problem Solving",
+        "question_text": "A bug only reproduces intermittently under heavy concurrent requests on a shared counter. What is the most likely root cause?",
+        "options": [
+            "Syntax error in the HTML template",
+            "Race condition from unsynchronized shared state mutation",
+            "Incorrect CSS flexbox alignment",
+            "Expired domain SSL certificate"
+        ],
+        "correct_answer": "Race condition from unsynchronized shared state mutation",
+        "explanation": "Intermittent failures under concurrency usually stem from race conditions on non-atomic read-modify-write operations.",
+        "difficulty": "Intermediate"
+    },
+    # Additional Database Management
+    {
+        "category": "Database Management",
+        "skill_tag": "SQL",
+        "question_text": "Which SQL JOIN returns all rows from the left table and matched rows from the right table (with NULLs when unmatched)?",
+        "options": [
+            "INNER JOIN",
+            "LEFT JOIN",
+            "RIGHT JOIN",
+            "CROSS JOIN"
+        ],
+        "correct_answer": "LEFT JOIN",
+        "explanation": "LEFT (OUTER) JOIN preserves every row from the left table regardless of whether a match exists on the right.",
+        "difficulty": "Beginner"
+    },
+    # Additional Web Development
+    {
+        "category": "Web Development",
+        "skill_tag": "JavaScript",
+        "question_text": "In JavaScript, which statement accurately describes the Promise.all() method?",
+        "options": [
+            "Resolves as soon as the first promise settles",
+            "Resolves when all input promises resolve, or rejects immediately if any promise rejects",
+            "Always ignores rejected promises",
+            "Executes promises sequentially one by one"
+        ],
+        "correct_answer": "Resolves when all input promises resolve, or rejects immediately if any promise rejects",
+        "explanation": "Promise.all() runs async tasks concurrently and fails fast if any single promise rejects.",
+        "difficulty": "Intermediate"
+    },
+    {
+        "category": "Web Development",
+        "skill_tag": "HTML/CSS",
+        "question_text": "Which CSS layout module is specifically designed for two-dimensional layouts (both rows and columns simultaneously)?",
+        "options": [
+            "CSS Float",
+            "CSS Grid",
+            "inline-block",
+            "z-index"
+        ],
+        "correct_answer": "CSS Grid",
+        "explanation": "CSS Grid handles 2D row+column placement directly, while Flexbox excels at 1D axis alignment.",
+        "difficulty": "Beginner"
+    },
+    # Additional Software Engineering
+    {
+        "category": "Software Engineering",
+        "skill_tag": "Docker",
+        "question_text": "What is the key difference between a Docker image and a Docker container?",
+        "options": [
+            "An image is a running process; a container is a static file",
+            "An image is an immutable template; a container is a running instance of that image",
+            "Containers can only run Linux kernels separate from the host",
+            "Images require a separate virtual machine hypervisor per layer"
+        ],
+        "correct_answer": "An image is an immutable template; a container is a running instance of that image",
+        "explanation": "A Docker image holds the read-only layers and configuration; running it spawns an isolated container process.",
+        "difficulty": "Beginner"
+    },
+    # Additional AI / ML
+    {
+        "category": "Artificial Intelligence / Machine Learning",
+        "skill_tag": "Pandas",
+        "question_text": "Which Pandas method removes rows containing missing (NaN) values from a DataFrame?",
+        "options": [
+            "df.fillna()",
+            "df.dropna()",
+            "df.drop_duplicates()",
+            "df.isna()"
+        ],
+        "correct_answer": "df.dropna()",
+        "explanation": "dropna() drops rows or columns containing NaN values, while fillna() imputes replacement values.",
+        "difficulty": "Beginner"
+    },
+    # Additional Communication Skills
+    {
+        "category": "Communication Skills",
+        "skill_tag": "Communication",
+        "question_text": "In behavioral interviews, what does the 'R' in the STAR method stand for?",
+        "options": [
+            "Responsibilities",
+            "Result",
+            "Research",
+            "Requirements"
+        ],
+        "correct_answer": "Result",
+        "explanation": "STAR stands for Situation, Task, Action, and Result — emphasizing measurable outcomes from your actions.",
+        "difficulty": "Beginner"
+    },
+    {
+        "category": "Communication Skills",
+        "skill_tag": "Teamwork",
+        "question_text": "What is the most constructive way to give feedback during a pull request code review?",
+        "options": [
+            "Leave vague comments like 'This code is bad'",
+            "Focus on the code, explain the rationale/risk, and suggest concrete improvements respectfully",
+            "Approve every pull request without reading it to save time",
+            "Rewrite the teammate's code silently without discussion"
+        ],
+        "correct_answer": "Focus on the code, explain the rationale/risk, and suggest concrete improvements respectfully",
+        "explanation": "Actionable, respectful code reviews improve software quality and foster psychological safety on engineering teams.",
+        "difficulty": "Beginner"
     }
 ]
 
@@ -465,6 +606,134 @@ DEFAULT_RESOURCES = [
         "url": "https://scikit-learn.org/stable/user_guide.html",
         "difficulty": "Intermediate",
         "description": "Authoritative guide to data preprocessing, cross-validation, hyperparameter tuning, and ML estimators."
+    },
+    {
+        "title": "Pandas Official User Guide & Tutorials",
+        "skill_category": "Data Science",
+        "skill_name": "Pandas",
+        "resource_type": "Documentation",
+        "url": "https://pandas.pydata.org/docs/user_guide/index.html",
+        "difficulty": "Beginner",
+        "description": "Hands-on reference for DataFrames, grouping, merging, time series, and data cleaning workflows."
+    },
+    {
+        "title": "NumPy Absolute Beginners Guide",
+        "skill_category": "Data Science",
+        "skill_name": "NumPy",
+        "resource_type": "Tutorial",
+        "url": "https://numpy.org/doc/stable/user/absolute_beginners.html",
+        "difficulty": "Beginner",
+        "description": "Core array operations, broadcasting, vectorization, and linear algebra foundations in Python."
+    },
+    {
+        "title": "DeepLearning.AI & PyTorch Official Tutorials",
+        "skill_category": "AI / ML",
+        "skill_name": "Deep Learning",
+        "resource_type": "Tutorial",
+        "url": "https://pytorch.org/tutorials/",
+        "difficulty": "Intermediate",
+        "description": "Step-by-step tutorials covering tensors, autograd, neural networks, CNNs, and transformers."
+    },
+    {
+        "title": "Google Machine Learning Crash Course",
+        "skill_category": "AI / ML",
+        "skill_name": "Machine Learning",
+        "resource_type": "Course",
+        "url": "https://developers.google.com/machine-learning/crash-course",
+        "difficulty": "Beginner",
+        "description": "Interactive visual introduction to supervised learning, gradient descent, regularization, and evaluation."
+    },
+    # DevOps, Tools & System Design
+    {
+        "title": "Docker Official Get Started Guide",
+        "skill_category": "DevOps",
+        "skill_name": "Docker",
+        "resource_type": "Documentation",
+        "url": "https://docs.docker.com/get-started/",
+        "difficulty": "Beginner",
+        "description": "Learn containers, Dockerfiles, multi-container Compose stacks, and production best practices."
+    },
+    {
+        "title": "Pro Git Book (Official Free Reference)",
+        "skill_category": "Tools",
+        "skill_name": "Git & GitHub",
+        "resource_type": "Documentation",
+        "url": "https://git-scm.com/book/en/v2",
+        "difficulty": "Beginner",
+        "description": "Comprehensive free book mastering commits, branching, rebasing, merge conflicts, and workflows."
+    },
+    {
+        "title": "System Design Primer (GitHub)",
+        "skill_category": "Computer Science",
+        "skill_name": "System Design",
+        "resource_type": "Practice",
+        "url": "https://github.com/donnemartin/system-design-primer",
+        "difficulty": "Advanced",
+        "description": "Widely acclaimed guide covering scalability, caching, load balancing, sharding, and architecture interviews."
+    },
+    # Backend & Frontend Extras
+    {
+        "title": "Node.js Official Learning Guides",
+        "skill_category": "Backend Development",
+        "skill_name": "Node.js",
+        "resource_type": "Documentation",
+        "url": "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs",
+        "difficulty": "Beginner",
+        "description": "Official guide to event-driven async I/O, HTTP servers, streams, and modern Node.js APIs."
+    },
+    {
+        "title": "RESTful API Design Best Practices (MDN HTTP)",
+        "skill_category": "Backend Development",
+        "skill_name": "REST APIs",
+        "resource_type": "Documentation",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+        "difficulty": "Intermediate",
+        "description": "Deep understanding of HTTP methods, status codes, headers, caching, and CORS."
+    },
+    {
+        "title": "TypeScript Official Handbook",
+        "skill_category": "Programming",
+        "skill_name": "TypeScript",
+        "resource_type": "Documentation",
+        "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+        "difficulty": "Intermediate",
+        "description": "Authoritative reference for static typing, interfaces, generics, and type narrowing."
+    },
+    {
+        "title": "Tailwind CSS Official Documentation",
+        "skill_category": "Web Development",
+        "skill_name": "Tailwind CSS",
+        "resource_type": "Documentation",
+        "url": "https://tailwindcss.com/docs/utility-first",
+        "difficulty": "Beginner",
+        "description": "Learn responsive utility-first layouts, dark mode, grids, and modern component design."
+    },
+    {
+        "title": "SQLBolt Interactive SQL Lessons",
+        "skill_category": "Database",
+        "skill_name": "SQL",
+        "resource_type": "Practice",
+        "url": "https://sqlbolt.com/",
+        "difficulty": "Beginner",
+        "description": "Interactive browser exercises for SELECT, JOINs, GROUP BY, subqueries, and schema operations."
+    },
+    {
+        "title": "Tech Interview Handbook: Behavioral & Communication",
+        "skill_category": "Professional",
+        "skill_name": "Communication",
+        "resource_type": "Practice",
+        "url": "https://www.techinterviewhandbook.org/behavioral-interview/",
+        "difficulty": "Beginner",
+        "description": "Practical frameworks for structuring technical explanations, STAR stories, and stakeholder communication."
+    },
+    {
+        "title": "Refactoring Guru: OOP & Design Patterns",
+        "skill_category": "Computer Science",
+        "skill_name": "OOP Concepts",
+        "resource_type": "Tutorial",
+        "url": "https://refactoring.guru/design-patterns",
+        "difficulty": "Intermediate",
+        "description": "Visual guides to SOLID principles, creational, structural, and behavioral OOP design patterns."
     }
 ]
 

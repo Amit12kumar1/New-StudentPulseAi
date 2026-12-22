@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timezone
 from typing import List, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -21,8 +22,6 @@ async def generate_skill_gap_analysis(
         target_role=request.target_role,
         db=db
     )
-    analysis_data["created_at"] = json.loads(json.dumps(analysis_data)).get("created_at") or None
-    from datetime import datetime, timezone
     return SkillGapResponse(
         target_role=analysis_data["target_role"],
         readiness_percentage=analysis_data["readiness_percentage"],
@@ -51,3 +50,19 @@ def get_analysis_history(current_user: User = Depends(get_current_user), db: Ses
         except Exception:
             continue
     return results
+
+@router.delete("/skill-gap/history/{id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_analysis_history(
+    id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    record = db.query(SkillGapAnalysis).filter(
+        SkillGapAnalysis.id == id,
+        SkillGapAnalysis.user_id == current_user.id
+    ).first()
+    if not record:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Analysis record not found.")
+    db.delete(record)
+    db.commit()
+    return None

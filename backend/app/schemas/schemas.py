@@ -7,10 +7,15 @@ class UserCreate(BaseModel):
     name: str = Field(..., min_length=2, max_length=100)
     email: EmailStr
     password: str = Field(..., min_length=6)
+    user_type: Optional[str] = "student"  # 'student' or 'working_professional'
     college: Optional[str] = ""
     degree: Optional[str] = ""
     semester: Optional[str] = ""
     graduation_year: Optional[int] = 2026
+    company: Optional[str] = ""
+    current_role: Optional[str] = ""
+    experience_years: Optional[float] = 0.0
+    industry: Optional[str] = ""
     career_interest: Optional[str] = ""
 
 class UserLogin(BaseModel):
@@ -29,16 +34,22 @@ class UserResponse(BaseModel):
     id: int
     name: str
     email: str
+    user_type: Optional[str] = "student"
     created_at: datetime
     model_config = ConfigDict(from_attributes=True)
 
 # --- Profile ---
 class ProfileUpdate(BaseModel):
     name: Optional[str] = None
+    user_type: Optional[str] = None
     college: Optional[str] = None
     degree: Optional[str] = None
     semester: Optional[str] = None
     graduation_year: Optional[int] = None
+    company: Optional[str] = None
+    current_role: Optional[str] = None
+    experience_years: Optional[float] = None
+    industry: Optional[str] = None
     career_interest: Optional[str] = None
     bio: Optional[str] = None
     phone: Optional[str] = None
@@ -48,10 +59,15 @@ class ProfileResponse(BaseModel):
     user_id: int
     name: str
     email: str
+    user_type: str = "student"
     college: str
     degree: str
     semester: str
     graduation_year: int
+    company: Optional[str] = ""
+    current_role: Optional[str] = ""
+    experience_years: Optional[float] = 0.0
+    industry: Optional[str] = ""
     career_interest: str
     bio: Optional[str] = ""
     phone: Optional[str] = ""
@@ -102,6 +118,15 @@ class AssessmentSubmit(BaseModel):
     category: str
     answers: List[AnswerSubmit]
 
+class AssessmentQuestionReview(BaseModel):
+    question_id: int
+    question_text: str
+    skill_tag: str
+    selected_answer: str
+    correct_answer: str
+    is_correct: bool
+    explanation: Optional[str] = ""
+
 class AssessmentResultResponse(BaseModel):
     id: int
     category: str
@@ -110,6 +135,7 @@ class AssessmentResultResponse(BaseModel):
     percentage: float
     completed_at: datetime
     breakdown: Dict[str, Any]
+    review: List[AssessmentQuestionReview] = []
     model_config = ConfigDict(from_attributes=True)
 
 # --- Projects ---
@@ -147,6 +173,12 @@ class CertificationCreate(BaseModel):
     issuing_organization: str
     completion_date: Optional[str] = ""
     credential_url: Optional[str] = ""
+
+class CertificationUpdate(BaseModel):
+    title: Optional[str] = None
+    issuing_organization: Optional[str] = None
+    completion_date: Optional[str] = None
+    credential_url: Optional[str] = None
 
 class CertificationResponse(BaseModel):
     id: int
@@ -209,8 +241,20 @@ class RoadmapTaskResponse(BaseModel):
     resources: List[Dict[str, Any]] = []
     model_config = ConfigDict(from_attributes=True)
 
+class RoadmapTaskCreate(BaseModel):
+    phase: str = "Phase 4: Placement & Interview Prep"
+    title: str = Field(..., min_length=2, max_length=200)
+    description: str = ""
+    priority: str = "Medium"
+    duration_weeks: int = Field(default=1, ge=1, le=24)
+    due_date: Optional[str] = ""
+
 class RoadmapTaskUpdate(BaseModel):
-    status: str  # Pending, In Progress, Completed
+    status: Optional[str] = None  # Pending, In Progress, Completed
+    title: Optional[str] = None
+    description: Optional[str] = None
+    priority: Optional[str] = None
+    due_date: Optional[str] = None
 
 class RoadmapResponse(BaseModel):
     id: int
@@ -233,6 +277,8 @@ class ProjectRecommendationItem(BaseModel):
     skills_developed: List[str]
     implementation_steps: List[str]
     expected_outcome: str
+    matched_missing_skills: List[str] = []
+    already_saved: bool = False
 
 class ProjectRecommendationResponse(BaseModel):
     target_role: str
@@ -260,8 +306,11 @@ class InterviewEvaluateRequest(BaseModel):
     difficulty: str = "Intermediate"
     question: str
     student_answer: str
+    hint: Optional[str] = ""
+    model_answer: Optional[str] = ""
 
 class InterviewEvaluationResponse(BaseModel):
+    session_id: Optional[int] = None
     score: float
     feedback: str
     strengths: str
@@ -291,6 +340,7 @@ class ActivityLogResponse(BaseModel):
 
 class DashboardSummaryResponse(BaseModel):
     student_name: str
+    user_type: str = "student"
     target_role: str
     profile_completion_percentage: float
     career_readiness_score: float
@@ -299,8 +349,19 @@ class DashboardSummaryResponse(BaseModel):
     assessments_completed: int
     average_assessment_score: float
     projects_count: int
+    certifications_count: int = 0
+    interviews_completed: int = 0
     roadmap_progress_percentage: float
+    skill_gap_readiness: Optional[float] = None
+    available_roles: List[str] = []
     radar_data: List[Dict[str, Any]]
+    readiness_breakdown: List[Dict[str, Any]] = []
+    assessment_trend: List[Dict[str, Any]] = []
+    skill_level_distribution: List[Dict[str, Any]] = []
+    verification_split: List[Dict[str, Any]] = []
+    roadmap_status_breakdown: List[Dict[str, Any]] = []
+    gap_history_trend: List[Dict[str, Any]] = []
+    projects_status_breakdown: List[Dict[str, Any]] = []
     recent_activities: List[ActivityLogResponse]
     recommended_next_action: Dict[str, str]
 

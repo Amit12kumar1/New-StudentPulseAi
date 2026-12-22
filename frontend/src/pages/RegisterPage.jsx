@@ -1,18 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import {
-  Activity,
-  Lock,
-  Mail,
-  User,
-  GraduationCap,
-  BookOpen,
-  Calendar,
-  Compass,
-  AlertCircle,
-  ArrowRight
-} from 'lucide-react';
+import ThemeToggle from '../components/ThemeToggle';
+import api from '../services/api';
+import { ArrowRight, Eye, EyeOff, AlertCircle, Check } from 'lucide-react';
 
 const TARGET_ROLES = [
   'Java Developer',
@@ -28,19 +19,42 @@ const TARGET_ROLES = [
 
 const RegisterPage = () => {
   const [formData, setFormData] = useState({
+    user_type: 'student',
     name: '',
     email: '',
     password: '',
     college: '',
-    degree: 'B.Tech / B.E. Computer Science',
-    semester: 'Semester 6',
+    degree: 'MCA / B.Tech CS',
+    semester: 'Semester 2',
     graduation_year: 2026,
-    career_interest: 'Java Developer'
+    company: '',
+    current_role: '',
+    experience_years: 2,
+    industry: 'IT / Software',
+    career_interest: 'Full Stack Developer'
   });
+  const [showPassword, setShowPassword] = useState(false);
+  const [roles, setRoles] = useState(TARGET_ROLES);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
   const navigate = useNavigate();
+
+  const isPro = formData.user_type === 'working_professional';
+
+  useEffect(() => {
+    api.get('/career/roles')
+      .then((res) => {
+        const fetched = (res.data || []).map((r) => r.role_name).filter(Boolean);
+        if (fetched.length > 0) {
+          setRoles(fetched.sort());
+          setFormData((prev) =>
+            fetched.includes(prev.career_interest) ? prev : { ...prev, career_interest: fetched[0] }
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -62,7 +76,8 @@ const RegisterPage = () => {
     try {
       await register({
         ...formData,
-        graduation_year: parseInt(formData.graduation_year) || 2026
+        graduation_year: parseInt(formData.graduation_year, 10) || 2026,
+        experience_years: isPro ? (parseFloat(formData.experience_years) || 0) : 0
       });
       navigate('/dashboard');
     } catch (err) {
@@ -73,207 +88,179 @@ const RegisterPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col justify-center py-10 sm:px-6 lg:px-8 relative selection:bg-brand-500 selection:text-white">
-      {/* Background glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-teal-500/10 blur-[130px] rounded-full pointer-events-none"></div>
-
-      <div className="sm:mx-auto sm:w-full sm:max-w-xl relative z-10 text-center mb-6">
-        <Link to="/" className="inline-flex items-center space-x-2 group mb-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 via-teal-500 to-violet-600 flex items-center justify-center shadow-lg shadow-brand-500/20">
-            <Activity className="w-6 h-6 text-white" />
-          </div>
-          <span className="font-extrabold text-2xl tracking-tight text-white">StudentPulse AI</span>
+    <div className="min-h-screen bg-[#F5F4F0] text-[#1D2629] flex flex-col">
+      <div className="h-14 border-b border-[#D8D5CC] px-6 flex items-center justify-between">
+        <Link to="/" className="flex items-center gap-2.5">
+          <span className="inline-flex items-center justify-center w-6 h-6 bg-[#1D2629] text-[#FCFBF8] font-mono text-[11px] font-semibold rounded-md">
+            SP
+          </span>
+          <span className="font-display font-bold text-[15px] text-[#1D2629]">
+            StudentPulse <span className="font-mono text-[11px] font-medium text-[#C4663E]">AI</span>
+          </span>
         </Link>
-        <h2 className="text-xl font-bold text-white tracking-tight">Create your student success profile</h2>
-        <p className="text-xs text-slate-400">Byte Force • Evidence → Insight → Action</p>
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <Link to="/login" className="font-mono text-[12px] text-[#5A656A] hover:text-[#1D2629]">
+            Sign in →
+          </Link>
+        </div>
       </div>
 
-      <div className="sm:mx-auto sm:w-full sm:max-w-xl relative z-10 px-4">
-        <div className="bg-slate-900/90 py-8 px-6 sm:px-10 rounded-2xl border border-slate-800 shadow-2xl backdrop-blur-sm">
-          {error && (
-            <div className="mb-6 p-3.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center space-x-2">
-              <AlertCircle className="w-4 h-4 flex-shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Full Name & Email */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Full Name</label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                    <User className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="text"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    placeholder="Alex Developer"
-                    required
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-100 text-xs focus:outline-none focus:border-brand-500 transition-colors"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">College Email</label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                    <Mail className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="alex@college.edu"
-                    required
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-100 text-xs focus:outline-none focus:border-brand-500 transition-colors"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Password */}
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
+        <div className="w-full max-w-4xl paper-card-offset overflow-hidden">
+          <div className="px-6 py-4 bg-[#EAE7DF] border-b border-[#D8D5CC] flex flex-wrap items-center justify-between gap-2">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Password (Min. 6 chars)</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                  <Lock className="w-4 h-4" />
-                </div>
-                <input
-                  type="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="••••••••"
-                  required
-                  className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-100 text-xs focus:outline-none focus:border-brand-500 transition-colors"
-                />
-              </div>
+              <span className="mono-label">REGISTER · PROFILE SETUP</span>
+              <h1 className="font-display font-bold text-xl text-[#1D2629]">Create your account</h1>
             </div>
+            <span className="font-mono text-[10px] text-[#5A656A]">
+              Team Null Pointer · StudentPulse AI
+            </span>
+          </div>
 
-            {/* College & Degree */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">College / University</label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                    <GraduationCap className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="text"
-                    name="college"
-                    value={formData.college}
-                    onChange={handleChange}
-                    placeholder="e.g. State Institute of Tech"
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-100 text-xs focus:outline-none focus:border-brand-500 transition-colors"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Degree / Course</label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                    <BookOpen className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="text"
-                    name="degree"
-                    value={formData.degree}
-                    onChange={handleChange}
-                    placeholder="B.Tech Computer Science"
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-100 text-xs focus:outline-none focus:border-brand-500 transition-colors"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Semester & Graduation Year */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Current Semester / Year</label>
-                <select
-                  name="semester"
-                  value={formData.semester}
-                  onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-100 text-xs focus:outline-none focus:border-brand-500"
+          <div className="p-6 sm:p-8 bg-[#FCFBF8]">
+            {/* Track Selector */}
+            <div className="mb-6">
+              <span className="mono-label block mb-2">01 · Select Track (Aap kya hain?)</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setFormData((prev) => ({ ...prev, user_type: 'student' }))}
+                  className={`p-3.5 rounded-lg border text-left flex items-center justify-between ${
+                    !isPro
+                      ? 'bg-[#F5F4F0] border-[#C4663E] shadow-[inset_3px_0_0_0_#C4663E]'
+                      : 'bg-[#FFFFFF] border-[#D8D5CC] hover:border-[#1D2629]/50'
+                  }`}
                 >
-                  <option value="Semester 1">Semester 1 (Year 1)</option>
-                  <option value="Semester 2">Semester 2 (Year 1)</option>
-                  <option value="Semester 3">Semester 3 (Year 2)</option>
-                  <option value="Semester 4">Semester 4 (Year 2)</option>
-                  <option value="Semester 5">Semester 5 (Year 3)</option>
-                  <option value="Semester 6">Semester 6 (Year 3)</option>
-                  <option value="Semester 7">Semester 7 (Year 4)</option>
-                  <option value="Semester 8">Semester 8 (Year 4)</option>
-                </select>
+                  <div>
+                    <span className="font-display font-bold text-sm text-[#1D2629] block">Student</span>
+                    <span className="text-[12px] text-[#5A656A]">Academics, skill verification &amp; placement prep</span>
+                  </div>
+                  {!isPro && <Check className="w-4 h-4 text-[#C4663E]" />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setFormData((prev) => ({ ...prev, user_type: 'working_professional' }))}
+                  className={`p-3.5 rounded-lg border text-left flex items-center justify-between ${
+                    isPro
+                      ? 'bg-[#F5F4F0] border-[#C4663E] shadow-[inset_3px_0_0_0_#C4663E]'
+                      : 'bg-[#FFFFFF] border-[#D8D5CC] hover:border-[#1D2629]/50'
+                  }`}
+                >
+                  <div>
+                    <span className="font-display font-bold text-sm text-[#1D2629] block">Working Professional</span>
+                    <span className="text-[12px] text-[#5A656A]">Upskilling, role switch &amp; growth tracking</span>
+                  </div>
+                  {isPro && <Check className="w-4 h-4 text-[#C4663E]" />}
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <div className="mb-5 p-3 border border-[#C4663E]/50 bg-[#F4E5DC] text-[#8C4325] text-xs rounded-md flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block mono-label mb-1.5">Full Name</label>
+                  <input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="Your full name" required className="input-field" />
+                </div>
+                <div>
+                  <label className="block mono-label mb-1.5">Email Address</label>
+                  <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="you@example.com" required className="input-field" />
+                </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Graduation Year</label>
+                <label className="block mono-label mb-1.5">Password (min 6 chars)</label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                    <Calendar className="w-4 h-4" />
-                  </div>
                   <input
-                    type="number"
-                    name="graduation_year"
-                    value={formData.graduation_year}
+                    type={showPassword ? 'text' : 'password'}
+                    name="password"
+                    value={formData.password}
                     onChange={handleChange}
-                    min={2024}
-                    max={2030}
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-100 text-xs focus:outline-none focus:border-brand-500 transition-colors"
+                    placeholder="Create password"
+                    required
+                    className="input-field !pr-10"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5A656A] hover:text-[#1D2629]"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
               </div>
-            </div>
 
-            {/* Career Interest */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Target Career Goal</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                  <Compass className="w-4 h-4" />
+              {!isPro ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E6E3DB]">
+                  <div>
+                    <label className="block mono-label mb-1.5">College / University</label>
+                    <input type="text" name="college" value={formData.college} onChange={handleChange} placeholder="e.g. Graphic Era / DTU" className="input-field" />
+                  </div>
+                  <div>
+                    <label className="block mono-label mb-1.5">Degree / Course</label>
+                    <input type="text" name="degree" value={formData.degree} onChange={handleChange} className="input-field" />
+                  </div>
+                  <div>
+                    <label className="block mono-label mb-1.5">Semester</label>
+                    <select name="semester" value={formData.semester} onChange={handleChange} className="input-field">
+                      {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                        <option key={n} value={`Semester ${n}`}>Semester {n}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block mono-label mb-1.5">Graduation Year</label>
+                    <input type="number" name="graduation_year" value={formData.graduation_year} onChange={handleChange} min={2024} max={2032} className="input-field tabular" />
+                  </div>
                 </div>
-                <select
-                  name="career_interest"
-                  value={formData.career_interest}
-                  onChange={handleChange}
-                  className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-100 text-xs focus:outline-none focus:border-brand-500"
-                >
-                  {TARGET_ROLES.map(role => (
-                    <option key={role} value={role}>{role}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 px-4 rounded-lg bg-gradient-to-r from-brand-600 via-teal-600 to-brand-600 hover:opacity-95 text-white font-semibold text-xs shadow-lg shadow-brand-600/25 transition-all flex items-center justify-center space-x-2 disabled:opacity-50 mt-4"
-            >
-              {loading ? (
-                <span>Setting Up Your Student Portal...</span>
               ) : (
-                <>
-                  <span>Create Account & Start Learning</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E6E3DB]">
+                  <div>
+                    <label className="block mono-label mb-1.5">Current Company</label>
+                    <input type="text" name="company" value={formData.company} onChange={handleChange} placeholder="e.g. TCS, Infosys, Startup" className="input-field" />
+                  </div>
+                  <div>
+                    <label className="block mono-label mb-1.5">Current Role</label>
+                    <input type="text" name="current_role" value={formData.current_role} onChange={handleChange} placeholder="e.g. Software Engineer" className="input-field" />
+                  </div>
+                  <div>
+                    <label className="block mono-label mb-1.5">Years of Experience</label>
+                    <input type="number" step="0.5" min={0} max={45} name="experience_years" value={formData.experience_years} onChange={handleChange} className="input-field tabular" />
+                  </div>
+                  <div>
+                    <label className="block mono-label mb-1.5">Industry</label>
+                    <select name="industry" value={formData.industry} onChange={handleChange} className="input-field">
+                      <option value="IT / Software">IT / Software</option>
+                      <option value="FinTech / Banking">FinTech / Banking</option>
+                      <option value="E-Commerce / SaaS">E-Commerce / SaaS</option>
+                      <option value="Data & Analytics">Data &amp; Analytics</option>
+                      <option value="AI / Research">AI / Research</option>
+                      <option value="Consulting">Consulting</option>
+                    </select>
+                  </div>
+                </div>
               )}
-            </button>
-          </form>
 
-          <div className="mt-6 text-center text-xs text-slate-400">
-            Already registered?{' '}
-            <Link to="/login" className="text-brand-400 font-semibold hover:underline">
-              Log in to your account
-            </Link>
+              <div>
+                <label className="block mono-label mb-1.5">Target Career Role</label>
+                <select name="career_interest" value={formData.career_interest} onChange={handleChange} className="input-field">
+                  {roles.map(role => <option key={role} value={role}>{role}</option>)}
+                </select>
+              </div>
+
+              <button type="submit" disabled={loading} className="btn-accent w-full !py-2.5 font-mono !text-xs mt-2">
+                <span>{loading ? 'Initializing profile...' : `Create ${isPro ? 'Professional' : 'Student'} Account`}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </form>
           </div>
         </div>
       </div>

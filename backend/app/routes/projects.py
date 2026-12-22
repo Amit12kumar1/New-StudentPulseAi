@@ -69,6 +69,11 @@ def update_project(
     if proj_in.status is not None:
         project.status = proj_in.status
 
+    db.add(ActivityLog(
+        user_id=current_user.id,
+        activity_type="Project",
+        description=f"Updated project '{project.title}' (Status: {project.status})."
+    ))
     db.commit()
     db.refresh(project)
     return project
@@ -87,6 +92,12 @@ def delete_project(
     if not project:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found.")
 
+    title = project.title
     db.delete(project)
+    db.add(ActivityLog(
+        user_id=current_user.id,
+        activity_type="Project",
+        description=f"Removed project '{title}' from portfolio."
+    ))
     db.commit()
     return None

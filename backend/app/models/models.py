@@ -35,10 +35,15 @@ class StudentProfile(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False)
+    user_type = Column(String(40), default="student", nullable=False)  # 'student' or 'working_professional'
     college = Column(String(200), default="", nullable=False)
     degree = Column(String(100), default="", nullable=False)
     semester = Column(String(50), default="", nullable=False)
     graduation_year = Column(Integer, default=2026, nullable=False)
+    company = Column(String(200), default="", nullable=True)
+    current_role = Column(String(150), default="", nullable=True)
+    experience_years = Column(Float, default=0.0, nullable=True)
+    industry = Column(String(120), default="", nullable=True)
     career_interest = Column(String(150), default="", nullable=False)
     bio = Column(Text, default="", nullable=True)
     phone = Column(String(50), default="", nullable=True)

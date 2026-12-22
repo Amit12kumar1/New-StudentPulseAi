@@ -19,11 +19,32 @@ from app.routes.roadmap import router as roadmap_router
 from app.routes.interview import router as interview_router
 from app.routes.dashboard import router as dashboard_router
 from app.routes.resources import router as resources_router
+from app.routes.certifications import router as certifications_router
+
+from sqlalchemy import text
+
+def _ensure_profile_columns():
+    """Safely adds new StudentProfile columns for existing SQLite databases."""
+    if not str(engine.url).startswith("sqlite"):
+        return
+    new_cols = [
+        ("user_type", "VARCHAR(40) NOT NULL DEFAULT 'student'"),
+        ("company", "VARCHAR(200) DEFAULT ''"),
+        ("current_role", "VARCHAR(150) DEFAULT ''"),
+        ("experience_years", "FLOAT DEFAULT 0.0"),
+        ("industry", "VARCHAR(120) DEFAULT ''"),
+    ]
+    with engine.begin() as conn:
+        existing = {row[1] for row in conn.execute(text("PRAGMA table_info(student_profiles)")).fetchall()}
+        for col_name, col_def in new_cols:
+            if col_name not in existing:
+                conn.execute(text(f"ALTER TABLE student_profiles ADD COLUMN {col_name} {col_def}"))
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Initialize database tables
     Base.metadata.create_all(bind=engine)
+    _ensure_profile_columns()
     # Seed default data
     db = SessionLocal()
     try:
@@ -66,6 +87,7 @@ app.include_router(roadmap_router, prefix=settings.API_V1_STR)
 app.include_router(interview_router, prefix=settings.API_V1_STR)
 app.include_router(dashboard_router, prefix=settings.API_V1_STR)
 app.include_router(resources_router, prefix=settings.API_V1_STR)
+app.include_router(certifications_router, prefix=settings.API_V1_STR)
 
 @app.get("/api/health", response_model=HealthResponse, tags=["System"])
 def health_check():

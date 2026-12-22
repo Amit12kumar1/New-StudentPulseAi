@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
-from app.models.models import User, CareerGoal, RoleSkillRequirement, ActivityLog
+from app.models.models import User, StudentProfile, CareerGoal, RoleSkillRequirement, ActivityLog
 from app.schemas.schemas import CareerGoalCreate, CareerGoalResponse
 
 router = APIRouter(prefix="/career", tags=["Career Goals"])
@@ -52,6 +52,11 @@ def set_career_goal(
             preferred_domain=goal_in.preferred_domain or ""
         )
         db.add(goal)
+
+    # Sync profile career_interest with active career goal
+    profile = db.query(StudentProfile).filter(StudentProfile.user_id == current_user.id).first()
+    if profile:
+        profile.career_interest = goal.target_role
 
     log = ActivityLog(
         user_id=current_user.id,

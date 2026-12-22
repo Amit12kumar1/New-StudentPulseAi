@@ -8,9 +8,23 @@ from app.schemas.schemas import UserCreate, UserLogin, Token, UserResponse
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
+def _normalize_user_type(val: str | None) -> str:
+    if val and val.strip().lower() in ("working_professional", "professional", "working"):
+        return "working_professional"
+    return "student"
+
+def _serialize_user(user: User) -> UserResponse:
+    u_type = user.profile.user_type if user.profile and user.profile.user_type else "student"
+    return UserResponse(
+        id=user.id,
+        name=user.name,
+        email=user.email,
+        user_type=u_type,
+        created_at=user.created_at
+    )
+
 @router.post("/register", response_model=Token, status_code=status.HTTP_201_CREATED)
 def register(user_in: UserCreate, db: Session = Depends(get_db)):
-    # Check if user already exists
     existing_user = db.query(User).filter(User.email == user_in.email.lower()).first()
     if existing_user:
         raise HTTPException(
@@ -18,7 +32,8 @@ def register(user_in: UserCreate, db: Session = Depends(get_db)):
             detail="A user with this email address already exists."
         )
 
-    # Create user
+    user_type = _normalize_user_type(user_in.user_type)
+
     user = User(
         name=user_in.name,
         email=user_in.email.lower(),
@@ -27,32 +42,35 @@ def register(user_in: UserCreate, db: Session = Depends(get_db)):
     db.add(user)
     db.flush()
 
-    # Create associated student profile
     profile = StudentProfile(
         user_id=user.id,
+        user_type=user_type,
         college=user_in.college or "",
         degree=user_in.degree or "",
         semester=user_in.semester or "",
         graduation_year=user_in.graduation_year or 2026,
+        company=user_in.company or "",
+        current_role=user_in.current_role or "",
+        experience_years=user_in.experience_years or 0.0,
+        industry=user_in.industry or "",
         career_interest=user_in.career_interest or "Full Stack Developer"
     )
     db.add(profile)
 
-    # Create default career goal
+    domain_label = user_in.industry if user_type == "working_professional" and user_in.industry else "Software Engineering"
     career_goal = CareerGoal(
         user_id=user.id,
         target_role=user_in.career_interest or "Full Stack Developer",
-        preferred_domain="Software Engineering"
+        preferred_domain=domain_label
     )
     db.add(career_goal)
 
-    # Activity log
-    log = ActivityLog(
+    label = "Working Professional" if user_type == "working_professional" else "Student"
+    db.add(ActivityLog(
         user_id=user.id,
         activity_type="Auth",
-        description="Created StudentPulse AI account and initialized profile."
-    )
-    db.add(log)
+        description=f"Created StudentPulse AI ({label}) account and initialized profile."
+    ))
     db.commit()
     db.refresh(user)
 
@@ -60,7 +78,7 @@ def register(user_in: UserCreate, db: Session = Depends(get_db)):
     return {
         "access_token": token,
         "token_type": "bearer",
-        "user": user
+        "user": _serialize_user(user)
     }
 
 @router.post("/login", response_model=Token)
@@ -76,9 +94,9 @@ def login(login_in: UserLogin, db: Session = Depends(get_db)):
     return {
         "access_token": token,
         "token_type": "bearer",
-        "user": user
+        "user": _serialize_user(user)
     }
 
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: User = Depends(get_current_user)):
-    return current_user
+    return _serialize_user(current_user)

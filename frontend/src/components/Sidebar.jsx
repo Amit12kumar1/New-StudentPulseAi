@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, Link, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   UserCheck,
@@ -8,25 +8,43 @@ import {
   GitCompare,
   Milestone,
   FolderGit2,
-  Sparkles,
+  MessageSquareText,
   BookOpen,
   LogOut,
-  ChevronRight,
-  Activity,
-  Award
+  X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-const navigationItems = [
-  { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-  { name: 'Student Profile', path: '/profile', icon: UserCheck },
-  { name: 'Skills & Evidence', path: '/skills', icon: CheckCircle2 },
-  { name: 'Skill Assessments', path: '/assessments', icon: FileCheck2 },
-  { name: 'AI Skill Gap Analysis', path: '/analysis', icon: GitCompare, badge: 'Core' },
-  { name: 'Personalized Roadmap', path: '/roadmap', icon: Milestone },
-  { name: 'Project Recommendations', path: '/projects', icon: FolderGit2 },
-  { name: 'Interview Preparation', path: '/interview', icon: Sparkles },
-  { name: 'Verified Resources', path: '/resources', icon: BookOpen },
+const navigationGroups = [
+  {
+    label: 'Overview',
+    items: [
+      { name: 'Readiness View', path: '/dashboard', icon: LayoutDashboard },
+      { name: 'Profile', path: '/profile', icon: UserCheck },
+    ]
+  },
+  {
+    label: 'Evidence',
+    items: [
+      { name: 'Skills Ledger', path: '/skills', icon: CheckCircle2 },
+      { name: 'Assessments', path: '/assessments', icon: FileCheck2, badge: 'MCQ' },
+    ]
+  },
+  {
+    label: 'Insight & Plan',
+    items: [
+      { name: 'Skill-Gap Analysis', path: '/analysis', icon: GitCompare, badge: 'AI' },
+      { name: 'Action Roadmap', path: '/roadmap', icon: Milestone },
+    ]
+  },
+  {
+    label: 'Practice',
+    items: [
+      { name: 'Project Blueprints', path: '/projects', icon: FolderGit2 },
+      { name: 'Interview Drills', path: '/interview', icon: MessageSquareText },
+      { name: 'Resource Index', path: '/resources', icon: BookOpen },
+    ]
+  }
 ];
 
 const Sidebar = ({ isMobileOpen, onCloseMobile }) => {
@@ -39,98 +57,124 @@ const Sidebar = ({ isMobileOpen, onCloseMobile }) => {
   };
 
   return (
-    <aside
-      className={`fixed inset-y-0 left-0 z-40 w-64 bg-slate-950 border-r border-slate-800 flex flex-col justify-between transition-transform duration-300 ease-in-out md:translate-x-0 ${
-        isMobileOpen ? 'translate-x-0' : '-translate-x-full'
-      }`}
-    >
-      {/* Brand Header */}
-      <div>
-        <div className="h-16 flex items-center justify-between px-6 border-b border-slate-800">
-          <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 via-teal-500 to-violet-600 flex items-center justify-center shadow-md shadow-brand-500/20">
-              <Activity className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <div className="flex items-center space-x-1">
-                <span className="font-extrabold text-base tracking-tight text-white">StudentPulse</span>
-                <span className="px-1 text-[9px] font-bold uppercase rounded bg-brand-500/20 text-brand-400 border border-brand-500/30">
-                  AI
-                </span>
-              </div>
-              <p className="text-[10px] text-slate-400 font-medium tracking-wider uppercase -mt-0.5">Byte Force</p>
-            </div>
-          </div>
-          {onCloseMobile && (
+    <>
+      {isMobileOpen && (
+        <div
+          onClick={onCloseMobile}
+          className="fixed inset-0 z-30 bg-[#1D2629]/40 md:hidden"
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 w-[248px] bg-[#FCFBF8] border-r border-[#D8D5CC] flex flex-col justify-between transition-transform duration-150 ease-out md:translate-x-0 ${
+          isMobileOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="flex flex-col min-h-0 flex-1">
+          {/* Wordmark */}
+          <div className="h-14 flex items-center justify-between px-4 border-b border-[#D8D5CC] flex-shrink-0">
+            <Link to="/" className="flex items-center gap-2.5" onClick={onCloseMobile}>
+              <span className="inline-flex items-center justify-center w-6 h-6 bg-[#1D2629] text-[#FCFBF8] font-mono text-[11px] font-semibold rounded-[3px]">
+                SP
+              </span>
+              <span className="font-display font-bold text-[15px] tracking-[-0.02em] text-[#1D2629]">
+                StudentPulse <span className="font-mono text-[11px] font-medium text-[#C4663E]">AI</span>
+              </span>
+            </Link>
             <button
+              type="button"
               onClick={onCloseMobile}
-              className="md:hidden text-slate-400 hover:text-white p-1"
+              className="md:hidden p-1 text-[#5A656A] hover:text-[#1D2629]"
+              aria-label="Close sidebar"
             >
-              ✕
+              <X className="w-4 h-4" />
             </button>
-          )}
-        </div>
-
-        {/* Philosophy Badge */}
-        <div className="px-4 py-3 mx-4 my-3 rounded-lg bg-slate-900/80 border border-slate-800/80 flex items-center space-x-2 text-[11px] text-slate-400">
-          <Award className="w-4 h-4 text-brand-400 flex-shrink-0" />
-          <span className="font-mono text-slate-300">Evidence → Insight → Action</span>
-        </div>
-
-        {/* Navigation Menu */}
-        <nav className="px-3 space-y-1 overflow-y-auto max-h-[calc(100vh-250px)]">
-          {navigationItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                onClick={onCloseMobile}
-                className={({ isActive }) =>
-                  `flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium transition-all group ${
-                    isActive
-                      ? 'bg-brand-600/15 text-brand-400 border border-brand-500/30 shadow-sm shadow-brand-500/10'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
-                  }`
-                }
-              >
-                <div className="flex items-center space-x-3">
-                  <Icon className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                  <span>{item.name}</span>
-                </div>
-                {item.badge && (
-                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-brand-500/20 text-brand-300 border border-brand-500/30">
-                    {item.badge}
-                  </span>
-                )}
-              </NavLink>
-            );
-          })}
-        </nav>
-      </div>
-
-      {/* User Card & Logout */}
-      <div className="p-4 border-t border-slate-800 bg-slate-950/60">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3 overflow-hidden">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-brand-700 to-teal-700 flex items-center justify-center text-white font-bold text-xs flex-shrink-0 border border-slate-700">
-              {user?.name ? user.name.charAt(0).toUpperCase() : 'S'}
-            </div>
-            <div className="truncate">
-              <p className="text-xs font-semibold text-slate-200 truncate">{user?.name || 'Student'}</p>
-              <p className="text-[11px] text-slate-400 truncate">{user?.email || 'student@byteforce.edu'}</p>
-            </div>
           </div>
-          <button
-            onClick={handleLogout}
-            title="Log out"
-            className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-slate-900 rounded-lg transition-colors"
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
+
+          {/* Pipeline Motto */}
+          <div className="px-4 py-2.5 border-b border-[#E6E3DB] bg-[#F5F4F0] flex-shrink-0">
+            <p className="text-[11px] font-medium text-[#5A656A]">
+              Evidence → Insight → Action
+            </p>
+          </div>
+
+          {/* Grouped Navigation */}
+          <nav className="px-2.5 py-3 space-y-4 overflow-y-auto flex-1" aria-label="Workspace navigation">
+            {navigationGroups.map((group) => (
+              <div key={group.label}>
+                <p className="px-2.5 mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#7C878B]">
+                  {group.label}
+                </p>
+                <div className="space-y-0.5">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <NavLink
+                        key={item.path}
+                        to={item.path}
+                        onClick={onCloseMobile}
+                        className={({ isActive }) =>
+                          `relative flex items-center justify-between px-3 py-2.5 rounded-md text-[14.5px] border ${
+                            isActive
+                              ? 'bg-[#F5F4F0] text-[#1D2629] font-semibold border-[#D8D5CC]'
+                              : 'text-[#5A656A] hover:text-[#1D2629] hover:bg-[#F5F4F0]/70 border-transparent font-medium'
+                          }`
+                        }
+                      >
+                        {({ isActive }) => (
+                          <>
+                            {isActive && (
+                              <span className="absolute left-0 top-1.5 bottom-1.5 w-[2px] bg-[#C4663E]" />
+                            )}
+                            <span className="flex items-center gap-2.5 pl-0.5">
+                              <Icon className={`w-4 h-4 ${isActive ? 'text-[#C4663E]' : 'text-[#7C878B]'}`} strokeWidth={1.75} />
+                              <span>{item.name}</span>
+                            </span>
+                            {item.badge && (
+                              <span className="font-mono text-[9px] px-1.5 py-0.5 rounded-[2px] border border-[#D8D5CC] bg-[#FCFBF8] text-[#5A656A]">
+                                {item.badge}
+                              </span>
+                            )}
+                          </>
+                        )}
+                      </NavLink>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </nav>
         </div>
-      </div>
-    </aside>
+
+        {/* User Footer */}
+        <div className="p-3 border-t border-[#D8D5CC] bg-[#F5F4F0] flex-shrink-0">
+          <div className="flex items-center justify-between gap-2">
+            <Link to="/profile" onClick={onCloseMobile} className="flex items-center gap-2.5 min-w-0 flex-1 group">
+              <div className="w-8 h-8 rounded-[3px] bg-[#1D2629] text-[#FCFBF8] flex items-center justify-center font-mono text-xs font-semibold flex-shrink-0">
+                {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
+              </div>
+              <div className="min-w-0">
+                <p className="text-[12px] font-semibold text-[#1D2629] truncate group-hover:text-[#C4663E]">
+                  {user?.name || 'User'}
+                </p>
+                <p className="text-[11px] text-[#5A656A] truncate">
+                  {user?.user_type === 'working_professional' ? 'Working Professional' : 'Student'}
+                </p>
+              </div>
+            </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Log out"
+              className="p-1.5 text-[#5A656A] hover:text-[#C4663E] border border-transparent hover:border-[#D8D5CC] hover:bg-[#FCFBF8] rounded-[3px]"
+              aria-label="Log out"
+            >
+              <LogOut className="w-4 h-4" strokeWidth={1.75} />
+            </button>
+          </div>
+        </div>
+      </aside>
+    </>
   );
 };
 
