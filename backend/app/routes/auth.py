@@ -4,7 +4,7 @@ from app.core.database import get_db
 from app.core.security import verify_password, get_password_hash, create_access_token
 from app.core.dependencies import get_current_user
 from app.models.models import User, StudentProfile, CareerGoal, ActivityLog
-from app.schemas.schemas import UserCreate, UserLogin, Token, UserResponse
+from app.schemas.schemas import UserCreate, UserLogin, SimpleLoginRequest, Token, UserResponse
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -89,6 +89,74 @@ def login(login_in: UserLogin, db: Session = Depends(get_db)):
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password."
         )
+
+    token = create_access_token(subject=user.id)
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "user": _serialize_user(user)
+    }
+
+@router.post("/simple-login", response_model=Token)
+def simple_login(payload: SimpleLoginRequest, db: Session = Depends(get_db)):
+    raw = payload.identifier.strip()
+    if not raw:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Please enter a User ID, name, or email."
+        )
+
+    # Convert any identifier (name, roll number, ID, or email) into a unique lowercase email key
+    import re
+    if "@" in raw and "." in raw.split("@")[-1]:
+        email_key = raw.lower()
+        display_name = payload.name.strip() if payload.name and payload.name.strip() else raw.split("@")[0].replace(".", " ").replace("_", " ").title()
+    else:
+        slug = re.sub(r"[^a-z0-9._-]+", "", raw.lower()) or "guest"
+        email_key = f"{slug}@studentpulse.local"
+        display_name = payload.name.strip() if payload.name and payload.name.strip() else raw
+
+    user_type = _normalize_user_type(payload.user_type)
+    user = db.query(User).filter(User.email == email_key).first()
+
+    if not user:
+        user = User(
+            name=display_name[:100],
+            email=email_key,
+            password_hash=get_password_hash("studentpulse_simple_access")
+        )
+        db.add(user)
+        db.flush()
+
+        db.add(StudentProfile(
+            user_id=user.id,
+            user_type=user_type,
+            college="",
+            degree="",
+            semester="",
+            graduation_year=2026,
+            company="",
+            current_role="",
+            experience_years=0.0,
+            industry="",
+            career_interest="Full Stack Developer"
+        ))
+        db.add(CareerGoal(
+            user_id=user.id,
+            target_role="Full Stack Developer",
+            preferred_domain="Software Engineering"
+        ))
+        db.add(ActivityLog(
+            user_id=user.id,
+            activity_type="Auth",
+            description=f"Quick sign-in initialized account for '{display_name}'."
+        ))
+        db.commit()
+        db.refresh(user)
+    elif payload.user_type and user.profile and user.profile.user_type != user_type:
+        user.profile.user_type = user_type
+        db.commit()
+        db.refresh(user)
 
     token = create_access_token(subject=user.id)
     return {

@@ -162,3 +162,24 @@ def test_working_professional_and_dashboard_charts(client):
     assert "radar_data" in dash
     assert "assessment_trend" in dash
     assert "gap_history_trend" in dash
+
+
+def test_simple_login_any_identifier(client):
+    res = client.post("/api/auth/simple-login", json={
+        "identifier": "2628mca0163",
+        "user_type": "student"
+    })
+    assert res.status_code == 200
+    body = res.json()
+    assert "access_token" in body
+    assert body["user"]["name"] == "2628mca0163"
+    assert body["user"]["user_type"] == "student"
+
+    # Re-login with same identifier returns the same account
+    res2 = client.post("/api/auth/simple-login", json={
+        "identifier": "2628mca0163",
+        "user_type": "working_professional"
+    })
+    assert res2.status_code == 200
+    assert res2.json()["user"]["id"] == body["user"]["id"]
+    assert res2.json()["user"]["user_type"] == "working_professional"

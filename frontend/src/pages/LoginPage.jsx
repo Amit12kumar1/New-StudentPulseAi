@@ -2,80 +2,34 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ThemeToggle from '../components/ThemeToggle';
-import { ArrowRight, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { ArrowRight, GraduationCap, Briefcase, User } from 'lucide-react';
 
 const LoginPage = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
+  const [identifier, setIdentifier] = useState('');
+  const [userType, setUserType] = useState('student');
   const [loading, setLoading] = useState(false);
-  const { login, register } = useAuth();
+  const { simpleLogin } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    if (!email || !password) {
-      setError('Please provide both email and password.');
-      return;
-    }
     setLoading(true);
     try {
-      await login(email, password);
+      await simpleLogin(identifier.trim() || 'Guest User', userType);
       navigate('/dashboard');
-    } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to sign in. Verify your email and password.');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleQuickDemo = async (type = 'student') => {
-    const isPro = type === 'working_professional';
-    const demoEmail = isPro ? 'priya.pro@byteforce.edu' : 'alex.developer@byteforce.edu';
-    const demoPass = 'Password123!';
-    setEmail(demoEmail);
-    setPassword(demoPass);
+  const handleQuickDemo = async (type) => {
+    const id = type === 'working_professional' ? 'Priya Sharma' : 'Alex Developer';
+    setUserType(type);
+    setIdentifier(id);
     setLoading(true);
-    setError('');
     try {
-      try {
-        await login(demoEmail, demoPass);
-      } catch (loginErr) {
-        if (loginErr.response?.status === 401) {
-          await register(
-            isPro
-              ? {
-                  user_type: 'working_professional',
-                  name: 'Priya Sharma',
-                  email: demoEmail,
-                  password: demoPass,
-                  company: 'TechNova Solutions',
-                  current_role: 'Software Developer',
-                  experience_years: 3,
-                  industry: 'IT / Software',
-                  career_interest: 'AI/ML Engineer'
-                }
-              : {
-                  user_type: 'student',
-                  name: 'Alex Developer',
-                  email: demoEmail,
-                  password: demoPass,
-                  college: 'MIT College of Engineering',
-                  degree: 'B.Tech Computer Science',
-                  semester: 'Semester 6',
-                  graduation_year: 2026,
-                  career_interest: 'Java Developer'
-                }
-          );
-        } else {
-          throw loginErr;
-        }
-      }
+      await simpleLogin(id, type);
       navigate('/dashboard');
-    } catch (err) {
-      setError(err.response?.data?.detail || 'Demo login failed.');
     } finally {
       setLoading(false);
     }
@@ -84,132 +38,128 @@ const LoginPage = () => {
   return (
     <div className="min-h-screen bg-[#F5F4F0] text-[#1D2629] flex flex-col">
       {/* Minimal Top Bar */}
-      <div className="h-14 border-b border-[#D8D5CC] px-6 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5">
-          <span className="inline-flex items-center justify-center w-6 h-6 bg-[#1D2629] text-[#FCFBF8] font-mono text-[11px] font-semibold rounded-md">
+      <div className="h-14 border-b border-[#D8D5CC] px-6 flex items-center justify-between bg-[#FCFBF8]">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex items-center justify-center w-7 h-7 bg-[#1D2629] text-[#FCFBF8] font-mono text-xs font-bold rounded-md">
             SP
           </span>
-          <span className="font-display font-bold text-[15px] text-[#1D2629]">
-            StudentPulse <span className="font-mono text-[11px] font-medium text-[#C4663E]">AI</span>
+          <span className="font-display font-bold text-base text-[#1D2629]">
+            StudentPulse <span className="text-[#C4663E]">AI</span>
           </span>
-        </Link>
+        </div>
+
         <div className="flex items-center gap-3">
-          <ThemeToggle />
-          <Link to="/register" className="font-mono text-[12px] text-[#5A656A] hover:text-[#1D2629]">
-            Create account →
+          <Link to="/landing" className="text-sm font-medium text-[#5A656A] hover:text-[#1D2629] hidden sm:inline">
+            About project
           </Link>
+          <ThemeToggle />
         </div>
       </div>
 
+      {/* Centered Simple Login Card */}
       <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
-        <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 paper-card-offset overflow-hidden">
-          {/* Left Editorial Summary */}
-          <div className="hidden lg:flex lg:col-span-5 flex-col justify-between p-8 bg-[#EAE7DF] border-r border-[#D8D5CC]">
-            <div className="space-y-4">
-              <p className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#C4663E]">
-                Evidence → Insight → Action
-              </p>
-              <h1 className="font-display font-bold text-2xl leading-snug text-[#1D2629]">
-                Sign in to your readiness workspace.
-              </h1>
-              <p className="text-[13px] leading-relaxed text-[#5A656A]">
-                Review verified MCQ scores, inspect prioritised P0–P2 skill deltas, and execute your dated action roadmap.
-              </p>
-            </div>
-
-            <div className="pt-6 border-t border-[#D8D5CC] space-y-2 font-mono text-[11px] text-[#5A656A]">
-              <div className="flex justify-between"><span>Track 01</span><span className="text-[#1D2629]">Student</span></div>
-              <div className="flex justify-between"><span>Track 02</span><span className="text-[#1D2629]">Working Professional</span></div>
-              <div className="flex justify-between"><span>Built by</span><span className="text-[#1D2629]">Team Null Pointer</span></div>
-            </div>
-          </div>
-
-          {/* Right Form */}
-          <div className="lg:col-span-7 p-6 sm:p-10 bg-[#FCFBF8]">
-            <div className="mb-6">
-              <span className="mono-label">AUTH · SIGN IN</span>
-              <h2 className="font-display font-bold text-xl text-[#1D2629] mt-1">Welcome back</h2>
-            </div>
-
-            {error && (
-              <div className="mb-5 p-3 border border-[#C4663E]/50 bg-[#F4E5DC] text-[#8C4325] text-xs rounded-md flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block mono-label mb-1.5" htmlFor="login-email">Email Address</label>
-                <input
-                  id="login-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@college.edu"
-                  required
-                  className="input-field"
-                />
-              </div>
-
-              <div>
-                <label className="block mono-label mb-1.5" htmlFor="login-password">Password</label>
-                <div className="relative">
-                  <input
-                    id="login-password"
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    required
-                    className="input-field !pr-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5A656A] hover:text-[#1D2629]"
-                    aria-label="Toggle password visibility"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-
-              <button type="submit" disabled={loading} className="btn-primary w-full !py-2.5 font-mono !text-xs">
-                <span>{loading ? 'Authenticating...' : 'Open Readiness View'}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </form>
-
-            <div className="mt-6 pt-6 border-t border-[#D8D5CC] space-y-2.5">
-              <span className="mono-label block">Quick Demo Profiles</span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => handleQuickDemo('student')}
-                  disabled={loading}
-                  className="btn-secondary !py-2 !text-[11px] font-mono"
-                >
-                  Student Demo →
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleQuickDemo('working_professional')}
-                  disabled={loading}
-                  className="btn-secondary !py-2 !text-[11px] font-mono"
-                >
-                  Working Pro Demo →
-                </button>
-              </div>
-            </div>
-
-            <p className="mt-6 text-[12px] text-[#5A656A]">
-              New here?{' '}
-              <Link to="/register" className="text-[#C4663E] font-semibold hover:underline">
-                Create a Student or Working Professional account
-              </Link>
+        <div className="w-full max-w-md paper-card-offset p-6 sm:p-8 bg-[#FCFBF8] space-y-6">
+          <div className="space-y-1.5 text-center">
+            <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-[#1D2629]">
+              Welcome to StudentPulse AI
+            </h1>
+            <p className="text-sm text-[#5A656A]">
+              Enter any User ID, name, or email to open your dashboard instantly.
             </p>
           </div>
+
+          {/* Track Toggle */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setUserType('student')}
+              className={`py-2.5 px-3 rounded-lg border text-sm font-semibold flex items-center justify-center gap-2 ${
+                userType === 'student'
+                  ? 'bg-[#E2EFEA] border-[#B7D5CB] text-[#2F6F5E]'
+                  : 'bg-[#FFFFFF] border-[#D8D5CC] text-[#5A656A] hover:text-[#1D2629]'
+              }`}
+            >
+              <GraduationCap className="w-4 h-4" />
+              <span>Student</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setUserType('working_professional')}
+              className={`py-2.5 px-3 rounded-lg border text-sm font-semibold flex items-center justify-center gap-2 ${
+                userType === 'working_professional'
+                  ? 'bg-[#E2EFEA] border-[#B7D5CB] text-[#2F6F5E]'
+                  : 'bg-[#FFFFFF] border-[#D8D5CC] text-[#5A656A] hover:text-[#1D2629]'
+              }`}
+            >
+              <Briefcase className="w-4 h-4" />
+              <span>Working Pro</span>
+            </button>
+          </div>
+
+          {/* Single-Field Instant Login Form */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-sm font-semibold text-[#1D2629] mb-1.5" htmlFor="simple-id">
+                User ID / Name / Email
+              </label>
+              <div className="relative">
+                <User className="w-4 h-4 text-[#5A656A] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="simple-id"
+                  type="text"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder="e.g. 2628mca0163, amit, or you@email.com"
+                  autoFocus
+                  className="input-field !pl-10 !py-3"
+                />
+              </div>
+              <p className="text-xs text-[#5A656A] mt-1.5">
+                No password required — any ID opens your workspace immediately.
+              </p>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn-accent w-full !py-3 !text-base font-semibold"
+            >
+              <span>{loading ? 'Opening...' : 'Open Dashboard'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </form>
+
+          {/* One-Click Demo Options */}
+          <div className="pt-4 border-t border-[#E6E3DB] space-y-2.5">
+            <span className="text-xs font-semibold text-[#5A656A] block text-center">
+              Or try a demo profile
+            </span>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => handleQuickDemo('student')}
+                disabled={loading}
+                className="btn-secondary !py-2 !text-xs"
+              >
+                Demo Student
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickDemo('working_professional')}
+                disabled={loading}
+                className="btn-secondary !py-2 !text-xs"
+              >
+                Demo Pro
+              </button>
+            </div>
+          </div>
+
+          <p className="text-center text-xs text-[#5A656A]">
+            Team Null Pointer ·{' '}
+            <Link to="/register" className="text-[#C4663E] font-semibold hover:underline">
+              Full registration
+            </Link>
+          </p>
         </div>
       </div>
     </div>

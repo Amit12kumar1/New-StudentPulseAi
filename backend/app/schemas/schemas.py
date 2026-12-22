@@ -22,6 +22,11 @@ class UserLogin(BaseModel):
     email: EmailStr
     password: str
 
+class SimpleLoginRequest(BaseModel):
+    identifier: str = Field(..., min_length=1, max_length=200)
+    user_type: Optional[str] = "student"  # 'student' or 'working_professional'
+    name: Optional[str] = None
+
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"

@@ -24,8 +24,8 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
-      // Don't auto-clear if we are already on login page
+    const currentToken = localStorage.getItem('studentpulse_token');
+    if (error.response && error.response.status === 401 && currentToken !== 'local_guest') {
       if (!window.location.pathname.includes('/login') && !window.location.pathname.includes('/register') && window.location.pathname !== '/') {
         localStorage.removeItem('studentpulse_token');
         localStorage.removeItem('studentpulse_user');

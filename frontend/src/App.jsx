@@ -42,14 +42,29 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
+// Root redirects directly to login page (or dashboard if already signed in)
+const RootRedirect = () => {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#F5F4F0] flex flex-col items-center justify-center text-[#5A656A] font-mono text-xs gap-2">
+        <div className="w-6 h-6 border-2 border-[#C4663E] border-t-transparent rounded-full animate-spin"></div>
+        <span>Loading...</span>
+      </div>
+    );
+  }
+  return <Navigate to={user ? '/dashboard' : '/login'} replace />;
+};
+
 function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
         <Router>
         <Routes>
-          {/* Public Routes */}
-          <Route path="/" element={<LandingPage />} />
+          {/* Open straight to Login Page */}
+          <Route path="/" element={<RootRedirect />} />
+          <Route path="/landing" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
 
@@ -73,7 +88,7 @@ function App() {
           </Route>
 
           {/* Fallback */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </Router>
       </AuthProvider>

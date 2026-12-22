@@ -29,8 +29,50 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 
 const THRESHOLD = 60;
+
+const buildOfflinePreview = (user) => ({
+  student_name: user?.name || 'Guest User',
+  user_type: user?.user_type || 'student',
+  target_role: 'Full Stack Developer',
+  career_readiness_score: 64,
+  total_skills: 5,
+  verified_skills: 3,
+  assessments_completed: 2,
+  average_assessment_score: 72,
+  projects_count: 2,
+  roadmap_progress_percentage: 55,
+  available_roles: ['Full Stack Developer', 'Java Developer', 'Python Developer', 'Data Scientist', 'AI/ML Engineer'],
+  radar_data: [
+    { subject: 'Programming', score: 78 },
+    { subject: 'Web Dev', score: 68 },
+    { subject: 'Backend Dev', score: 54 },
+    { subject: 'Database', score: 72 },
+    { subject: 'Core CS', score: 64 },
+    { subject: 'AI / ML', score: 42 },
+  ],
+  readiness_breakdown: [
+    { metric: 'Skills', score: 19, max: 25, pct: 76 },
+    { metric: 'Assessments', score: 18, max: 25, pct: 72 },
+    { metric: 'Roadmap', score: 11, max: 20, pct: 55 },
+    { metric: 'Projects', score: 12, max: 20, pct: 60 },
+    { metric: 'Interviews', score: 4, max: 10, pct: 40 },
+  ],
+  assessment_trend: [
+    { label: '#1 Java', category: 'Programming Skills', score: 66, date: 'Day 1' },
+    { label: '#2 SQL', category: 'Database Management', score: 78, date: 'Day 3' },
+  ],
+  gap_history_trend: [],
+  recommended_next_action: {
+    title: 'Complete a mock technical interview to boost your readiness',
+    description: 'Practice role-specific questions with instant feedback.',
+    action_url: '/interview',
+    action_text: 'Start Drill',
+  },
+  is_offline_preview: true,
+});
 
 const CustomTooltip = ({ active, payload, label, isDark, green, red }) => {
   if (!active || !payload || !payload.length) return null;
@@ -75,6 +117,7 @@ const CustomTooltip = ({ active, payload, label, isDark, green, red }) => {
 
 const DashboardPage = () => {
   const { isDark } = useTheme();
+  const { user } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -87,6 +130,15 @@ const DashboardPage = () => {
   const fetchDashboard = useCallback(async (silent = false) => {
     if (!silent) setError('');
     if (silent) setRefreshing(true);
+    const isLocalGuest = localStorage.getItem('studentpulse_token') === 'local_guest';
+    if (isLocalGuest) {
+      setData(buildOfflinePreview(user));
+      setLastUpdated(Date.now());
+      setSecondsAgo(0);
+      setLoading(false);
+      setRefreshing(false);
+      return;
+    }
     try {
       const res = await api.get('/dashboard/summary');
       setData(res.data);
@@ -98,7 +150,7 @@ const DashboardPage = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     fetchDashboard(false);
